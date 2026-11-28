@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f1f5f9">
+    <title>Financeiro Ambulante</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icone_app.png">
+    <!-- Favicon: FontAwesome Cash Register em Roxo Neon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23b026ff' d='M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zM96 96H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-32s14.3-32 32-32zM224 288a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm128 32a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM128 288a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E">
+    <!-- Fonte Inter (arquivos locais, funciona sem internet) -->
+    <link rel="stylesheet" href="vendor/inter.css">
+    <!-- Main StyleSheet -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="vendor/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Toast Notification Area -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- HEADER -->
+        <header class="glass-header">
+            <h1 id="header-title">...</h1>
+        </header>
+
+        <!-- MAIN VIEWS -->
+        <main class="views-container">
+            
+            <!-- VIEW: LOGIN -->
+            <section id="view-login" class="view active">
+                <div class="glass-card fade-in">
+                    <div class="text-center mb-6">
+                        <i class="fas fa-lock text-5xl text-neon-purple mb-4"></i>
+                        <h2 class="text-2xl font-bold">Acesso Restrito</h2>
+                        <p class="text-muted text-sm mt-2">Digite sua senha para continuar</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs">Senha</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" class="glass-input pr-10" placeholder="Digite sua senha">
+                            <button id="toggle-password" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-muted">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button id="btn-login" class="glass-btn btn-neon-cyan w-full mt-4">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Entrar
+                    </button>
+                    <div id="login-setup" style="display: none;">
+                        <p class="text-xs text-muted text-center mt-4 mb-2">Primeiro acesso? Crie sua senha</p>
+                        <div class="form-group">
+                            <label class="text-xs">Criar Senha</label>
+                            <input type="password" id="setup-password" class="glass-input" placeholder="Crie uma senha">
+                        </div>
+                        <div class="form-group">
+                            <label class="text-xs">Confirmar Senha</label>
+                            <input type="password" id="setup-confirm" class="glass-input" placeholder="Confirme sua senha">
+                        </div>
+                        <button id="btn-setup" class="glass-btn btn-neon-purple w-full mt-2">
+                            <i class="fas fa-check mr-2"></i> Criar Senha
+                        </button>
+                    </div>
+                    <div class="text-center mt-4 pt-4" style="border-top: 1px solid #e2e8f0;">
+                        <p class="text-xs text-muted mb-2">Já tem um backup? Restaure para continuar de onde parou.</p>
+                        <button class="glass-btn btn-neon-purple w-full" onclick="document.getElementById('input-restore-file').click()">
+                            <i class="fas fa-file-import"></i> Restaurar backup
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="view">
+                <div class="glass-card mb-4 fade-in" style="padding: 10px 15px;">
+                    <div class="flex-between">
+                        <span class="text-xs font-bold uppercase text-muted">Período:</span>
+                        <select id="dash-filter-period" class="glass-input" style="width: auto; padding: 5px 10px; font-size: 0.8rem; height: auto;">
+                            <option value="today">Hoje</option>
+                            <option value="week">Esta Semana (Seg-Dom)</option>
+                            <option value="month">Este Mês</option>
+                            <option value="year">Este Ano</option>
+                            <option value="all">Todo o Período</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                    <div id="dash-custom-dates" class="mt-3 flex-between" style="display: none; gap: 10px;">
+                        <div class="flex-1">
+                            <label class="text-xs text-muted block mb-1">Início</label>
+                            <input type="date" id="dash-start-date" class="glass-input text-xs" style="padding: 8px;">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-xs text-muted block mb-1">Fim</label>
+                            <input type="date" id="dash-end-date" class="glass-input text-xs" style="padding: 8px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card summary-card fade-in">
+                    <h2>Lucro Líquido Real</h2>
+                    <h3 id="dash-net-profit" class="text-neon-cyan">R$ 0,00</h3>
+                    <p class="text-xs text-muted">Venda Bruta: <span id="dash-gross-sales">R$ 0,00</span></p>
+                    <p class="text-xs text-muted">Total Custos: <span id="dash-total-costs">R$ 0,00</span></p>
+                    <p class="text-xs text-muted">Taxas: <span id="dash-total-fees">R$ 0,00</span></p>
+                </div>
+
+                <div class="grid-2-cols dashboard-highlight-cards mt-4 fade-in delay-1">
+                    <div class="glass-card dashboard-highlight-card dashboard-items-card">
+                        <i class="fas fa-chart-line text-neon-cyan fa-2x"></i>
+                        <div class="dashboard-highlight-content">
+                            <h4 id="dash-card-1-title">Hoje</h4>
+                            <p id="dash-today-sales">0 vendas</p>
+                        </div>
+                    </div>
+                    <div class="glass-card dashboard-highlight-card dashboard-period-card">
+                        <i class="fas fa-calendar-alt text-neon-purple fa-2x"></i>
+                        <div class="dashboard-highlight-content">
+                            <h4 id="dash-card-2-title">Mês</h4>
+                            <p id="dash-month-sales">R$ 0,00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-2">
+                    <h3 id="dash-product-summary-title">Resumo por Produto</h3>
+                    <div id="dash-product-summary-list" class="mt-3">
+                        <!-- Renderizado via JS -->
+                        <div class="flex-between">
+                            <span>Nenhum dado</span>
+                            <span class="text-neon-cyan">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-2">
+                    <h3 id="dash-chart-title">Vendas (Últimos 7 Dias)</h3>
+                    <canvas id="chart-sales-week" class="mt-2" height="200"></canvas>
+                </div>
+                
+                <div class="glass-card mt-4 fade-in delay-2">
+                    <h3 id="dash-items-chart-title">Itens Mais Vendidos no Mês</h3>
+                    <canvas id="chart-top-products" class="mt-2" height="200"></canvas>
+                </div>
+            </section>
+
+            <!-- VIEW: PDV (Pontos de Venda) -->
+            <!-- Venda em 3 toques: produto → Cobrar → forma de pagamento -->
+            <section id="view-pdv" class="view" style="display: none;">
+                <div class="pdv-layout">
+                    <div class="glass-card fade-in">
+                        <div class="flex-between">
+                            <h3>Nova Venda</h3>
+                            <span class="text-xs text-muted">Toque no produto</span>
+                        </div>
+                        <div id="pdv-categories" class="pdv-chips mt-3"></div>
+                        <div id="pdv-product-grid" class="pdv-grid mt-3">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+
+                    <div class="glass-card mt-4 fade-in" id="pdv-cart-card">
+                        <h3>Carrinho Atual</h3>
+                        <div id="pdv-cart-list" class="list-container mt-3">
+                            <p class="text-muted text-center italic">Carrinho vazio.</p>
+                        </div>
+                        <div class="summary-box mt-4">
+                            <div class="flex-between">
+                                <span>Total Carrinho:</span>
+                                <span id="pdv-subtotal" class="font-bold text-neon-cyan">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card mt-4 fade-in delay-1 overflow-x-auto">
+                        <h3>Últimas Vendas</h3>
+                        <div id="recent-sales-list" class="list-container mt-3">
+                            <!-- Renderizado via JS -->
+                            <p class="text-muted text-center italic">Nenhuma venda hoje.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- VIEW: PRODUTOS -->
+            <section id="view-products" class="view" style="display: none;">
+                <button class="glass-btn btn-neon-purple w-full mb-4 fade-in" onclick="AppNewProduct()">
+                    <i class="fas fa-plus"></i> Novo Produto
+                </button>
+
+                <div class="glass-card fade-in delay-1">
+                    <h3>Meus Produtos</h3>
+                    <div id="products-list" class="list-container mt-3">
+                        <!-- Renderizado via JS -->
+                        <p class="text-muted text-center italic">Nenhum produto cadastrado.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CONFIGURAÇÕES -->
+            <section id="view-settings" class="view" style="display: none;">
+                <div class="glass-card fade-in">
+                    <h3>Perfil do Negócio</h3>
+                    <div class="form-group mt-3">
+                        <label>Nome do Negócio</label>
+                        <input type="text" id="config-store-name" class="glass-input" placeholder="Ex: Barraca do João">
+                    </div>
+                    <div class="form-group">
+                        <label>Seu Nome</label>
+                        <input type="text" id="config-user-name" class="glass-input" placeholder="Ex: João Silva">
+                    </div>
+                    <button class="glass-btn btn-neon-purple w-full mt-2" id="btn-save-profile">
+                        Salvar Perfil
+                    </button>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-1">
+                    <h3>Categorias de Produtos</h3>
+                    <p class="text-xs text-muted mt-2 mb-3">Digite as opções separadas por vírgula.</p>
+                    <div class="form-group">
+                        <input type="text" id="config-categories" class="glass-input" placeholder="Ex: Salgado, Doce, Bebida">
+                    </div>
+                    <button class="glass-btn btn-neon-purple w-full mt-2" id="btn-save-categories">
+                        Salvar Categorias
+                    </button>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-1">
+                    <h3>Segurança</h3>
+                    <div class="form-group mt-3">
+                        <label class="text-xs">Senha Atual</label>
+                        <input type="password" id="config-current-password" class="glass-input" placeholder="Digite sua senha atual">
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs">Nova Senha</label>
+                        <input type="password" id="config-new-password" class="glass-input" placeholder="Digite a nova senha">
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs">Confirmar Nova Senha</label>
+                        <input type="password" id="config-confirm-password" class="glass-input" placeholder="Confirme a nova senha">
+                    </div>
+                    <button class="glass-btn btn-neon-cyan w-full mt-2" id="btn-change-password">
+                        <i class="fas fa-key"></i> Alterar Senha
+                    </button>
+                    <div class="text-center mt-3">
+                        <button class="glass-btn text-xs text-muted" id="btn-logout">
+                            <i class="fas fa-sign-out-alt mr-1"></i> Sair
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-1">
+                    <h3>Dados e Backup</h3>
+                    <p class="text-sm mt-2 mb-4 text-muted">Exporte ou importe seus dados para não perdê-los, ou limpe o banco.</p>
+                    
+                    <button class="glass-btn btn-neon-cyan w-full mb-3" id="btn-export-data">
+                        <i class="fas fa-file-export"></i> Exportar JSON (Backup)
+                    </button>
+
+                    <button class="glass-btn btn-neon-purple w-full mb-3" id="btn-import-data" onclick="document.getElementById('input-restore-file').click()">
+                        <i class="fas fa-file-import"></i> Restaurar JSON
+                    </button>
+                    <input type="file" id="input-restore-file" accept=".json" style="display:none;">
+                    
+                    <button class="glass-btn btn-danger w-full" id="btn-danger-wipe">
+                        <i class="fas fa-trash-alt"></i> Apagar Todos os Dados
+                    </button>
+                </div>
+
+                <div class="glass-card mt-4 fade-in delay-2">
+                    <h3>Taxas de Cartão / Maquininha (%)</h3>
+                    <div class="form-group mt-3">
+                        <label>Débito (%)</label>
+                        <input type="number" step="0.01" id="config-fee-debit" class="glass-input" value="1.99">
+                    </div>
+                    <div class="form-group">
+                        <label>Crédito à Vista (%)</label>
+                        <input type="number" step="0.01" id="config-fee-credit" class="glass-input" value="4.99">
+                    </div>
+                    <div class="form-group">
+                        <label>Pix na Maquininha (%)</label>
+                        <input type="number" step="0.01" id="config-fee-pix" class="glass-input" value="0.99">
+                    </div>
+                    <button class="glass-btn btn-neon-purple w-full mt-2" id="btn-save-settings">
+                        Salvar Taxas
+                    </button>
+                </div>
+            </section>
+            
+            <!-- VIEW: PRECIFICAÇÃO (FICHA TÉCNICA) -->
+            <section id="view-pricing" class="view" style="display: none;">
+                <div class="grid-2-cols mb-4">
+                    <button class="glass-btn btn-neon-cyan w-full fade-in" onclick="AppNewInsumo()">
+                        <i class="fas fa-plus"></i> Ingrediente
+                    </button>
+                    <button class="glass-btn btn-neon-purple w-full fade-in" onclick="AppNewRecipe()">
+                        <i class="fas fa-file-invoice-dollar"></i> Nova Ficha
+                    </button>
+                </div>
+
+                <div class="glass-card fade-in delay-1 overflow-x-auto mb-4">
+                    <h3>Meus Ingredientes (Insumos)</h3>
+                    <p class="text-xs text-muted mb-2 italic">Cadastre aqui seus insumos para uso em diversas receitas.</p>
+                    <div id="insumos-list" class="list-container mt-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+                <div class="glass-card fade-in delay-2 overflow-x-auto">
+                    <h3>Fichas Técnicas (Receitas)</h3>
+                    <p class="text-xs text-muted mb-2 italic">Cálculos baseados nos insumos cadastrados acima.</p>
+                    <div id="recipes-list" class="list-container mt-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: HISTÓRICO DE VENDAS -->
+            <section id="view-history" class="view" style="display: none;">
+                <div class="glass-card mb-4 fade-in" style="padding: 15px;">
+                    <h3 class="text-sm mb-3 uppercase text-muted"><i class="fas fa-filter mr-1"></i> Filtros de Busca</h3>
+                    <div class="form-group mb-3">
+                        <label class="text-xs">Período</label>
+                        <select id="hist-period-filter" class="glass-input text-xs" style="padding: 8px;">
+                            <option value="today" selected>Hoje</option>
+                            <option value="week">Esta Semana</option>
+                            <option value="month">Este Mês</option>
+                            <option value="year">Este Ano</option>
+                            <option value="all">Todo o Período</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                    <div id="hist-custom-dates" class="grid-2-cols" style="display: none;">
+                        <div class="form-group mb-2">
+                            <label class="text-xs">Início</label>
+                            <input type="date" id="hist-start-date" class="glass-input text-xs" style="padding: 8px;">
+                        </div>
+                        <div class="form-group mb-2">
+                            <label class="text-xs">Fim</label>
+                            <input type="date" id="hist-end-date" class="glass-input text-xs" style="padding: 8px;">
+                        </div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="text-xs">Meio de Pagamento</label>
+                        <select id="hist-method-filter" class="glass-input text-xs" style="padding: 8px;">
+                            <option value="all">Todos os Meios</option>
+                            <option value="dinheiro">Dinheiro</option>
+                            <option value="pix">Pix Direto</option>
+                            <option value="pix_mq">Pix Maquininha</option>
+                            <option value="debito">Débito</option>
+                            <option value="credito">Crédito</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="glass-card summary-card fade-in mb-4" style="background: rgba(8, 145, 178, 0.05); border-color: var(--accent-cyan-glow);">
+                    <div class="flex-between">
+                        <div class="text-center flex-1 border-r border-white-10">
+                            <p class="text-xs text-muted">Venda Bruta</p>
+                            <h4 id="hist-total-gross" class="text-neon-cyan">R$ 0,00</h4>
+                        </div>
+                        <div class="text-center flex-1">
+                            <p class="text-xs text-muted">Lucro Líquido</p>
+                            <h4 id="hist-total-net" class="text-neon-purple">R$ 0,00</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card fade-in delay-1">
+                    <h3>Todas as Vendas</h3>
+                    <div id="history-sales-list" class="list-container mt-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                    <div id="history-load-more-container" class="mt-4 text-center" style="display: none;">
+                        <button id="btn-history-load-more" class="glass-btn btn-neon-purple w-full">
+                            <i class="fas fa-plus-circle mr-1"></i> Ver mais
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+                <!-- Barra fixa do carrinho: aparece quando tem item -->
+        <div id="pdv-cart-bar" class="pdv-cart-bar">
+            <button class="pdv-cart-bar-info" onclick="document.getElementById('pdv-cart-card').scrollIntoView({ behavior: 'smooth' })">
+                <span id="pdv-bar-items" class="text-xs text-muted">0 itens</span>
+                <b id="pdv-bar-total">R$ 0,00</b>
+            </button>
+            <button id="btn-checkout" class="glass-btn btn-neon-cyan">
+                <i class="fas fa-check-circle"></i> Cobrar
+            </button>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="glass-bottom-nav">
+            <button class="nav-item active" data-target="view-dashboard">
+                <i class="fas fa-home"></i>
+                <span>Início</span>
+            </button>
+            <button class="nav-item" data-target="view-pdv">
+                <i class="fas fa-cash-register"></i>
+                <span>Vender</span>
+            </button>
+            <button class="nav-item" data-target="view-history">
+                <i class="fas fa-history"></i>
+                <span>Histórico</span>
+            </button>
+            <button class="nav-item" data-target="view-products">
+                <i class="fas fa-box"></i>
+                <span>Estoque</span>
+            </button>
+            <button class="nav-item" data-target="view-pricing">
+                <i class="fas fa-calculator"></i>
+                <span>Custos</span>
+            </button>
+            <button class="nav-item" data-target="view-settings">
+                <i class="fas fa-cog"></i>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+
+        <div id="modal-add-product" class="glass-modal">
+            <div class="glass-modal-content">
+                <span class="close-modal" onclick="AppUI.closeModal('modal-add-product')">&times;</span>
+                <h2 id="modal-product-title">Cadastrar Produto</h2>
+                <input type="hidden" id="prod-edit-id" value="">
+                
+                <div class="form-group mt-4">
+                    <label>Tipo de Produto</label>
+                    <select id="prod-type" class="glass-input">
+                        <!-- Renderizado via JS -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="prod-name" class="glass-input" placeholder="Ex: Coxinha de Frango">
+                </div>
+
+                <div class="form-group">
+                    <label>Forma de Venda</label>
+                    <select id="prod-sale-mode" class="glass-input">
+                        <option value="unit">Por unidade</option>
+                        <option value="weight">Por peso (kg)</option>
+                    </select>
+                    <small class="text-xs text-muted block mt-1">Use por peso para produtos como bolo no quilo, tortas, frios e similares.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Preço de Venda (R$)</label>
+                    <input type="number" step="0.01" id="prod-price" class="glass-input" placeholder="Ex: 5.00">
+                    <small id="prod-price-help" class="text-xs text-muted block mt-1">Informe o valor de venda por unidade.</small>
+                </div>
+
+                <div class="form-group" id="group-cost">
+                    <label>Custo de Produção/Compra (R$)</label>
+                    <input type="number" step="0.01" id="prod-cost" class="glass-input" placeholder="Ex: 1.50">
+                    <small id="prod-cost-help" class="text-xs text-muted block mt-1">Insira o custo unitário que você paga ou gasta de insumos para fazer 1 unidade.</small>
+                </div>
+
+                <div class="grid-2-cols mt-4">
+                    <button id="btn-save-product-continue" class="glass-btn btn-neon-cyan w-full text-sm">Salvar e +1</button>
+                    <button id="btn-save-product" class="glass-btn btn-neon-purple w-full text-sm">Salvar e Sair</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-add-insumo" class="glass-modal">
+            <div class="glass-modal-content">
+                <span class="close-modal" onclick="AppUI.closeModal('modal-add-insumo')">&times;</span>
+                <h2 id="modal-insumo-title">Cadastrar Ingrediente</h2>
+                <input type="hidden" id="insumo-edit-id" value="">
+                
+                <div class="form-group mt-4">
+                    <label>Nome do Ingrediente</label>
+                    <input type="text" id="insumo-name" class="glass-input" placeholder="Ex: Chocolate Meio Amargo">
+                </div>
+                <div class="form-group">
+                    <label>Preço Pago (R$)</label>
+                    <input type="number" step="0.01" id="insumo-price" class="glass-input" placeholder="Ex: 50.00">
+                </div>
+                <div class="grid-2-cols">
+                    <div class="form-group">
+                        <label>Peso/Qtd Emb.</label>
+                        <input type="number" step="0.1" id="insumo-weight" class="glass-input" placeholder="Ex: 1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Unidade</label>
+                        <select id="insumo-unit" class="glass-input">
+                            <option value="g">Gramas (g)</option>
+                            <option value="ml">Mililitros (ml)</option>
+                            <option value="un">Unidade (un)</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="btn-save-insumo" class="glass-btn btn-neon-cyan w-full mt-4">Salvar Ingrediente</button>
+            </div>
+        </div>
+
+        <div id="modal-add-recipe" class="glass-modal">
+            <div class="glass-modal-content" style="max-width: 600px;">
+                <span class="close-modal" onclick="AppUI.closeModal('modal-add-recipe')">&times;</span>
+                <h2 id="modal-recipe-title">Nova Ficha Técnica</h2>
+                <input type="hidden" id="recipe-edit-id" value="">
+                
+                <div class="form-group mt-4">
+                    <label>Nome do Produto Final</label>
+                    <input type="text" id="recipe-name" class="glass-input" placeholder="Ex: Ovo de Páscoa 500g">
+                </div>
+
+                <div class="glass-card mt-3" style="background: rgba(0,0,0,0.2);">
+                    <h4 class="text-xs uppercase text-muted mb-2">Ingredientes da Receita</h4>
+                    <div id="recipe-ingredients-list" class="mb-3">
+                        <!-- Itens adicionados aparecem aqui -->
+                    </div>
+                    <div class="grid-2-cols" style="grid-template-columns: 2fr 1fr auto;">
+                        <select id="recipe-insumo-select" class="glass-input text-xs">
+                            <option value="">Escolher Insumo...</option>
+                        </select>
+                        <input type="number" id="recipe-insumo-qty" class="glass-input text-xs" placeholder="Qtd">
+                        <button class="glass-btn btn-neon-cyan" onclick="AppAddIngredientToRecipe()" style="padding: 0 15px;">+</button>
+                    </div>
+                </div>
+
+                <div class="grid-3-cols mt-4">
+                    <div class="form-group">
+                        <label class="text-xs">Custos Op. (%)</label>
+                        <input type="number" id="recipe-op-fee" class="glass-input" value="25">
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs">Markup (x)</label>
+                        <input type="number" step="0.1" id="recipe-markup" class="glass-input" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs">Rendimento</label>
+                        <input type="number" id="recipe-yield" class="glass-input" value="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="text-xs">Embalagem (R$)</label>
+                    <input type="number" step="0.01" id="recipe-packaging" class="glass-input" value="0.00">
+                </div>
+
+                <div class="summary-box mt-4 p-3 border-neon-cyan" style="background: rgba(0, 242, 254, 0.05);">
+                    <div class="flex-between">
+                        <span class="text-sm">Custo Unitário Total:</span>
+                        <span id="recipe-calc-cost" class="font-bold">R$ 0,00</span>
+                    </div>
+                    <div class="flex-between mt-1">
+                        <span class="text-sm">Sugestão de Venda:</span>
+                        <span id="recipe-calc-price" class="font-bold text-neon-cyan">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <button id="btn-save-recipe" class="glass-btn btn-neon-purple w-full mt-4">Salvar e Sincronizar</button>
+            </div>
+        </div>
+
+        <!-- Cobrança: um toque na forma de pagamento já registra a venda -->
+        <div id="modal-checkout" class="glass-modal">
+            <div class="glass-modal-content">
+                <span class="close-modal" onclick="AppUI.closeModal('modal-checkout')">&times;</span>
+                <p class="text-xs text-muted uppercase font-bold">Total da venda</p>
+                <h2 id="checkout-total" class="text-neon-cyan">R$ 0,00</h2>
+                <p class="text-xs text-muted mt-1">Toque na forma de pagamento para finalizar.</p>
+
+                <div class="pay-grid mt-3">
+                    <button class="pay-btn" data-method="dinheiro"><i class="fas fa-money-bill-wave"></i><span>Dinheiro</span></button>
+                    <button class="pay-btn" data-method="pix"><i class="fab fa-pix"></i><span>Pix Direto</span></button>
+                    <button class="pay-btn" data-method="pix_mq"><i class="fab fa-pix"></i><span>Pix Maquininha</span></button>
+                    <button class="pay-btn" data-method="debito"><i class="fas fa-credit-card"></i><span>Débito</span></button>
+                    <button class="pay-btn" data-method="credito"><i class="far fa-credit-card"></i><span>Crédito</span></button>
+                    <button class="pay-btn pay-btn-split" id="btn-toggle-split"><i class="fas fa-layer-group"></i><span>Dividir</span></button>
+                </div>
+
+                <div class="form-group mt-3 mb-0">
+                    <label class="text-xs">Calcular troco (opcional)</label>
+                    <input type="number" step="0.01" id="checkout-cash" class="glass-input" placeholder="Quanto o cliente deu em dinheiro?">
+                    <p id="checkout-change" class="text-sm font-bold mt-2"></p>
+                </div>
+
+                <!-- Pagamento dividido (o mesmo de antes) -->
+                <div id="checkout-split" class="mt-4 pt-4 border-t border-white-20" style="display: none;">
+                    <h3>Pagamento dividido</h3>
+                    <div id="pdv-payment-list" class="list-container mt-2"></div>
+                    <div class="summary-box mt-3" style="background: rgba(241,245,249,0.8); padding: 10px; border-radius: 8px;">
+                        <div class="flex-between">
+                            <span class="text-xs">Total Pago:</span>
+                            <span id="pdv-total-paid" class="text-xs font-bold">R$ 0,00</span>
+                        </div>
+                        <div class="flex-between mt-1">
+                            <span class="text-xs">Restante:</span>
+                            <span id="pdv-total-remaining" class="text-xs font-bold">R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="grid-2-cols mt-3" style="grid-template-columns: 1.5fr 1fr; gap: 8px;">
+                        <select id="pdv-method-select" class="glass-input text-xs" style="padding: 8px; height: auto;">
+                            <option value="dinheiro">Dinheiro (Sem Taxa)</option>
+                            <option value="pix">Pix Direto (Sem Taxa)</option>
+                            <option value="pix_mq">Pix Maquininha (Com Taxa)</option>
+                            <option value="debito">Cartão de Débito</option>
+                            <option value="credito">Cartão de Crédito</option>
+                        </select>
+                        <input type="number" id="pdv-method-value" step="0.01" placeholder="Valor" class="glass-input text-xs" style="padding: 8px; height: auto;">
+                    </div>
+                    <button id="btn-add-payment" class="glass-btn btn-neon-purple mt-2 w-full text-xs" style="padding: 8px; height: auto;">
+                        <i class="fas fa-plus"></i> Adicionar Pagamento
+                    </button>
+                    <button id="btn-register-sale" class="glass-btn btn-neon-cyan mt-4 w-full">
+                        <i class="fas fa-check-circle"></i> Finalizar Venda
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Produto vendido no quilo: informa o peso -->
+        <div id="modal-weight" class="glass-modal">
+            <div class="glass-modal-content">
+                <span class="close-modal" onclick="AppUI.closeModal('modal-weight')">&times;</span>
+                <h2 id="weight-title">Peso</h2>
+                <p id="weight-price" class="text-xs text-muted mt-1"></p>
+                <div class="form-group mt-3">
+                    <label>Peso (kg)</label>
+                    <input type="number" step="0.001" min="0.001" id="weight-qty" class="glass-input" placeholder="Ex: 2.630">
+                    <p id="weight-total" class="text-sm font-bold text-neon-cyan mt-2"></p>
+                </div>
+                <button id="btn-weight-add" class="glass-btn btn-neon-purple w-full">
+                    <i class="fas fa-cart-plus"></i> Adicionar
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/logic.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

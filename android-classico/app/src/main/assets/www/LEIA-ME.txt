@@ -1,0 +1,1 @@
+Arquivos copiados de classico/ por "npm run android-classico:sync". Não edite aqui.
