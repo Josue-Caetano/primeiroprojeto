@@ -1,0 +1,10 @@
+{
+  "name": "Financeiro Ambulante",
+  "short_name": "Financeiro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#f1f5f9",
+  "icons": [{ "src": "icone_app.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
