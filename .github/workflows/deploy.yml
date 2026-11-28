@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # o app clássico (Financeiro Ambulante) é estático: vai junto, em /classico/
+      - run: cp -r classico dist/classico
       - name: Enviar para a branch gh-pages
         run: |
           cd dist
