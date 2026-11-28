@@ -1,0 +1,4 @@
+<resources>
+    <!-- fundo escuro do ícone (mesma cor dos cantos de icone_app.png) -->
+    <color name="ic_launcher_background">#101A26</color>
+</resources>

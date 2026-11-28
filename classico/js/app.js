@@ -516,7 +516,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Funciona sem internet depois do primeiro acesso
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+// Funciona sem internet depois do primeiro acesso (no site).
+// No app Android os arquivos já estão no aparelho: não precisa de service worker.
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && location.hostname !== 'appassets.androidplatform.net') {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

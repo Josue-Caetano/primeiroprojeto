@@ -1,0 +1,11 @@
+<resources>
+    <!-- Mesmas cores do app: fundo claro #f1f5f9 com ícones escuros na barra de status -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F1F5F9</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/fundo</item>
+    </style>
+    <color name="fundo">#F1F5F9</color>
+</resources>
